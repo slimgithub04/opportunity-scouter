@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunity Scout - Opportunity Scraper</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="url(#gradient)"/>
+                    <path d="M20 10L28 16V24L20 30L12 24V16L20 10Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div>
+                    <h1>Opportunity Scout</h1>
+                    <p>Multi-Source Opportunity Finder</p>
+                </div>
+            </div>
+            <div class="status" id="apiStatus">
+                <span class="status-dot"></span>
+                <span>Checking API...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Form -->
+            <div class="card search-card">
+                <h2>🔍 Search Opportunities</h2>
+                
+                <form id="searchForm">
+                    <!-- Opportunity Type -->
+                    <div class="form-group">
+                        <label for="opportunityType">Opportunity Type</label>
+                        <select id="opportunityType" required>
+                            <option value="jobs">💼 Jobs</option>
+                            <option value="hackathons">🏆 Hackathons</option>
+                            <option value="competitions">🎯 Competitions</option>
+                            <option value="opensource">💻 Open Source</option>
+                            <option value="events">📅 Events & Conferences</option>
+                        </select>
+                    </div>
+
+                    <!-- Region -->
+                    <div class="form-group">
+                        <label for="region">Region</label>
+                        <select id="region">
+                            <optgroup label="Maghreb">
+                                <option value="tunisia">🇹🇳 Tunisia</option>
+                                <option value="morocco">🇲🇦 Morocco</option>
+                                <option value="algeria">🇩🇿 Algeria</option>
+                                <option value="maghreb">🌍 All Maghreb</option>
+                            </optgroup>
+                            <optgroup label="GCC">
+                                <option value="uae">🇦🇪 UAE</option>
+                                <option value="saudi">🇸🇦 Saudi Arabia</option>
+                                <option value="qatar">🇶🇦 Qatar</option>
+                                <option value="kuwait">🇰🇼 Kuwait</option>
+                                <option value="oman">🇴🇲 Oman</option>
+                                <option value="bahrain">🇧🇭 Bahrain</option>
+                                <option value="gcc">🌍 All GCC</option>
+                            </optgroup>
+                            <optgroup label="Europe">
+                                <option value="france">🇫🇷 France</option>
+                                <option value="germany">🇩🇪 Germany</option>
+                                <option value="europe">🇪🇺 All Europe</option>
+                            </optgroup>
+                            <optgroup label="Global">
+                                <option value="global" selected>🌐 Global</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Sources -->
+                    <div class="form-group">
+                        <label for="sources">
+                            Sources 
+                            <span class="label-hint">(leave empty for all)</span>
+                            <a href="/sources" target="_blank" style="color: var(--primary); text-decoration: none; margin-left: 0.5rem;">
+                                ℹ️ View Details
+                            </a>
+                        </label>
+                        <div class="sources-container" id="sourcesContainer">
+                            <div class="sources-loading">Select type and region to see sources</div>
+                        </div>
+                    </div>
+
+                    <!-- Keyword -->
+                    <div class="form-group">
+                        <label for="keyword">Keyword</label>
+                        <input type="text" id="keyword" placeholder="e.g., developer, python, iot" value="developer">
+                    </div>
+
+                    <!-- Max Results -->
+                    <div class="form-group">
+                        <label for="maxResults">Max Results per Source</label>
+                        <div class="slider-container">
+                            <input type="range" id="maxResults" min="5" max="100" value="20" step="5">
+                            <span class="slider-value" id="maxResultsValue">20</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary" id="searchBtn">
+                        <span class="btn-text">🚀 Search Opportunities</span>
+                        <span class="btn-loader"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results -->
+            <div class="card results-card" id="resultsCard" style="display: none;">
+                <div class="results-header">
+                    <h2>📊 Results</h2>
+                    <div class="results-actions">
+                        <button class="btn btn-secondary btn-sm" id="exportBtn">
+                            📥 Export JSON
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="clearBtn">
+                            🗑️ Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid" id="statsGrid"></div>
+
+                <!-- Opportunities List -->
+                <div class="opportunities-list" id="opportunitiesList"></div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built for Opportunity Scout | <a href="/docs" target="_blank">API Docs</a> | <a href="/sources" target="_blank">Sources Info</a></p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

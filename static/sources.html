@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sources Documentation - Opportunity Scout</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .sources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .source-detail-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .source-detail-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px var(--shadow);
+        }
+
+        .source-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .source-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .source-type-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .type-jobs { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .type-hackathons { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .type-competitions { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .type-opensource { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+        .type-events { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+
+        .source-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .source-regions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .region-tag {
+            padding: 0.25rem 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .source-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .source-section h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .source-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .source-section li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: start;
+            gap: 0.5rem;
+        }
+
+        .source-section li:before {
+            content: "✓";
+            color: var(--success);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .source-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .coverage-badge {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .visit-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .visit-link:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-tab:hover {
+            border-color: var(--primary);
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            color: white;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="url(#gradient)"/>
+                    <path d="M20 10L28 16V24L20 30L12 24V16L20 10Z" fill="white" opacity="0.9"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div>
+                    <h1>Sources Documentation</h1>
+                    <p>Comprehensive guide to all scraping sources</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <a href="/" class="back-link">← Back to Search</a>
+
+            <div class="card">
+                <h2>📚 Available Sources</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                    Explore our comprehensive collection of job boards, hackathon platforms, and opportunity sources across multiple regions.
+                </p>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-tab active" data-filter="all">All Sources</button>
+                    <button class="filter-tab" data-filter="jobs">💼 Jobs</button>
+                    <button class="filter-tab" data-filter="hackathons">🏆 Hackathons</button>
+                    <button class="filter-tab" data-filter="competitions">🎯 Competitions</button>
+                    <button class="filter-tab" data-filter="opensource">💻 Open Source</button>
+                    <button class="filter-tab" data-filter="events">📅 Events</button>
+                </div>
+
+                <!-- Sources Grid -->
+                <div class="sources-grid" id="sourcesGrid">
+                    <div style="text-align: center; color: var(--text-secondary); grid-column: 1/-1;">
+                        Loading sources...
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built for Opportunity Scout | <a href="/docs" target="_blank">API Docs</a> | <a href="/">Search</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let allSources = {};
+        let currentFilter = 'all';
+
+        // Load sources on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSourcesInfo();
+            setupFilterTabs();
+        });
+
+        // Setup filter tabs
+        function setupFilterTabs() {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentFilter = tab.dataset.filter;
+                    displaySources();
+                });
+            });
+        }
+
+        // Load sources info from API
+        async function loadSourcesInfo() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/sources/info`);
+                const data = await response.json();
+                allSources = data.sources;
+                displaySources();
+            } catch (error) {
+                console.error('Error loading sources:', error);
+                document.getElementById('sourcesGrid').innerHTML = `
+                    <div style="text-align: center; color: var(--danger); grid-column: 1/-1;">
+                        Error loading sources. Please make sure the API server is running.
+                    </div>
+                `;
+            }
+        }
+
+        // Display sources based on filter
+        function displaySources() {
+            const grid = document.getElementById('sourcesGrid');
+            
+            const filteredSources = Object.entries(allSources).filter(([key, source]) => {
+                if (currentFilter === 'all') return true;
+                return source.type === currentFilter;
+            });
+
+            if (filteredSources.length === 0) {
+                grid.innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); grid-column: 1/-1;">
+                        No sources found for this filter.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredSources.map(([key, source]) => createSourceCard(key, source)).join('');
+        }
+
+        // Create source card HTML
+        function createSourceCard(key, source) {
+            return `
+                <div class="source-detail-card">
+                    <div class="source-header">
+                        <div>
+                            <div class="source-name">${source.name}</div>
+                        </div>
+                        <span class="source-type-badge type-${source.type}">${source.type}</span>
+                    </div>
+
+                    <p class="source-description">${source.description}</p>
+
+                    <div class="source-regions">
+                        ${source.regions.map(region => `<span class="region-tag">📍 ${region}</span>`).join('')}
+                    </div>
+
+                    <div class="source-section">
+                        <h4>💪 Strengths</h4>
+                        <ul>
+                            ${source.strengths.map(strength => `<li>${strength}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="source-section">
+                        <h4>🎯 Best For</h4>
+                        <p style="color: var(--text-secondary); padding-left: 0;">${source.best_for}</p>
+                    </div>
+
+                    <div class="source-footer">
+                        <div class="coverage-badge">
+                            📊 ${source.coverage}
+                        </div>
+                        <a href="${source.url}" target="_blank" class="visit-link">
+                            Visit Site →
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
