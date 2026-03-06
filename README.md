@@ -1,63 +1,54 @@
-# Opportunity Scout
+Opportunity Scout
+Opportunity Scout is a modular scraping engine and API designed to discover jobs, internships, hackathons, competitions, open-source projects, and events from various sources. All data is normalized into a consistent output format, making it easy to integrate into your applications.
+✅ Build with it:
 
-Modular opportunity discovery engine for Opportunity Scout. Each module scrapes a specific source and returns standardized output.
+Custom job boards or dashboards
+Alert bots (e.g., Slack, Telegram, Discord)
+Personalized opportunity trackers (e.g., for courses, internships, or competitions)
+Research tools (e.g., market analysis, talent scouting)
 
-## Quick Start
 
-### Installation
+🌟 Key Features
 
-```bash
-pip install -r requirements.txt
-```
+🧩 Modular Architecture: Each source has its own plug-and-play scraper. Add new ones by implementing a simple class and registering it.
+🌐 Unified API: A FastAPI backend provides endpoints for discovering sources, scraping data, and applying filters.
+🧠 Filtering & Ranking: Built-in tools to filter by skills, experience level, location, and rank results based on user profiles.
+📦 Standardized Output: All opportunities follow a uniform schema for easy merging, analysis, and storage.
+🛡️ Anti-Blocking Measures: Includes rotating user agents, randomized delays, exponential backoff, and support for proxies to ensure reliable scraping.
 
-### Run FastAPI Server
 
-```bash
-python run_server.py
-```
+🚀 Quick Start
 
-Access API documentation at: http://localhost:8000/docs
+Install Dependencies:Bashpip install -r requirements.txt
+Run the Server:Bashpython run_server.py
+Access the API:
+Swagger UI: http://localhost:8000/docs
+ReDoc: http://localhost:8000/redoc
 
-## Project Structure
 
-```
-├── modules/                    # Scraper modules
-│   ├── base_scraper.py        # Base class
-│   ├── bayt_scraper.py        # Bayt.com
-│   ├── gulftalent_scraper.py  # GulfTalent
-│   ├── devpost_scraper.py     # Devpost hackathons
-│   ├── github_scraper.py      # GitHub projects
-│   └── ...                    # Other scrapers
-├── api/                       # FastAPI application
+
+🧭 Project Structure
+text├── api/                       # FastAPI backend (routes, models, config)
 │   ├── routes.py             # API endpoints
 │   ├── models.py             # Pydantic models
 │   ├── config.py             # Configuration
-│   └── scraper_factory.py    # Scraper factory
-├── main.py                   # FastAPI app
-├── run_server.py            # Server runner
-└── API_USAGE.md             # Detailed API docs
-```
+│   └── scraper_factory.py    # Scraper registration
+├── modules/                   # Scrapers, helpers, and aggregator
+│   ├── base_scraper.py       # Base scraper class
+│   ├── bayt_scraper.py       # Example: Bayt.com scraper
+│   └── utils.py              # Filtering, saving, and stats utilities
+├── static/                    # Frontend assets (e.g., demo UI)
+├── main.py                    # FastAPI app entrypoint
+├── run_server.py              # Server launcher script
+├── API_USAGE.md               # Detailed API reference
+└── requirements.txt           # Python dependencies
 
-## API Usage
-
-### Start Server
-
-```bash
-python run_server.py
-```
-
-### API Endpoints
-
-**1. Get Available Sources**
-
-```bash
-curl "http://localhost:8000/api/sources?opportunity_type=jobs&region=tunisia"
-```
-
-**2. Scrape Opportunities**
-
-```bash
-curl -X POST "http://localhost:8000/api/scrape" \
+🎯 API Quick Reference
+For full documentation, see API_USAGE.md.
+1. List Available Sources
+Bashcurl "http://localhost:8000/api/sources?opportunity_type=jobs&region=tunisia"
+2. Scrape Opportunities
+Bashcurl -X POST "http://localhost:8000/api/scrape" \
   -H "Content-Type: application/json" \
   -d '{
     "opportunity_type": "jobs",
@@ -66,12 +57,8 @@ curl -X POST "http://localhost:8000/api/scrape" \
     "keyword": "developer",
     "max_results": 20
   }'
-```
-
-**3. Scrape with Filters**
-
-```bash
-curl -X POST "http://localhost:8000/api/scrape/filter" \
+3. Scrape + Filter
+Bashcurl -X POST "http://localhost:8000/api/scrape/filter" \
   -H "Content-Type: application/json" \
   -d '{
     "scrape_request": {
@@ -84,30 +71,18 @@ curl -X POST "http://localhost:8000/api/scrape/filter" \
       "entry_level_only": true
     }
   }'
-```
 
-See [API_USAGE.md](API_USAGE.md) for complete documentation.
-
-## Usage
-
-### Individual Scraper
-
-```python
-from modules import BaytScraper
+🧪 Python Usage
+Single Scraper
+Pythonfrom modules import BaytScraper
 
 scraper = BaytScraper()
 jobs = scraper.scrape(country="tunisia", keyword="developer", max_pages=2)
-
 print(f"Found {len(jobs)} jobs")
-```
-
-### Multiple Scrapers
-
-```python
-from modules import BaytScraper, GulfTalentScraper
+Multiple Scrapers
+Pythonfrom modules import BaytScraper, GulfTalentScraper
 from modules.utils import save_jobs, get_stats
 
-# Scrape from multiple sources
 bayt = BaytScraper()
 gulf = GulfTalentScraper()
 
@@ -115,247 +90,239 @@ all_jobs = []
 all_jobs.extend(bayt.scrape(country="tunisia", keyword="informatique"))
 all_jobs.extend(gulf.scrape(keyword="developer"))
 
-# Save results
 save_jobs(all_jobs, output_path="jobs_output", format="both")
-
-# Get statistics
-stats = get_stats(all_jobs)
-print(stats)
-```
-
-### Opportunities Aggregator (Stage 8)
-
-```python
-from modules import (
-    BaytScraper, DevpostScraper, GitHubScraper, 
+print(get_stats(all_jobs))
+Opportunities Aggregator
+Pythonfrom modules import (
+    BaytScraper, DevpostScraper, GitHubScraper,
     KaggleScraper, EventbriteScraper, OpportunitiesAggregator
 )
 
-# Initialize aggregator
 aggregator = OpportunitiesAggregator()
 
-# Scrape jobs
-bayt = BaytScraper()
-jobs = bayt.scrape(country="tunisia", keyword="developer")
+# Add jobs
+jobs = BaytScraper().scrape(country="tunisia", keyword="developer")
 aggregator.add_jobs(jobs)
 
-# Scrape hackathons
-devpost = DevpostScraper()
-hackathons = devpost.scrape(status="open", keyword="iot")
+# Add hackathons
+hackathons = DevpostScraper().scrape(status="open", keyword="iot")
 aggregator.add_hackathons(hackathons)
 
-# Scrape competitions
-kaggle = KaggleScraper()
-competitions = kaggle.scrape(category="all", status="active")
+# Add competitions
+competitions = KaggleScraper().scrape(category="all", status="active")
 aggregator.add_competitions(competitions)
 
-# Scrape open-source projects
-github = GitHubScraper()
-projects = github.scrape_good_first_issues(language="python")
+# Add open-source projects
+projects = GitHubScraper().scrape_good_first_issues(language="python")
 aggregator.add_opensource(projects)
 
-# Scrape events
-eventbrite = EventbriteScraper()
-events = eventbrite.scrape(keyword="technology", location="Dubai")
+# Add events
+events = EventbriteScraper().scrape(keyword="technology", location="Dubai")
 aggregator.add_events(events)
 
-# Filter and rank by student profile
-student_profile = {
-    'skills': ['python', 'iot', 'embedded'],
-    'interests': ['hardware', 'automation'],
-    'locations': ['Tunisia', 'UAE', 'Online'],
-    'experience_level': 'beginner'
+# Rank by profile
+profile = {
+    "skills": ["python", "iot", "embedded"],
+    "interests": ["hardware", "automation"],
+    "locations": ["Tunisia", "UAE", "Online"],
+    "experience_level": "beginner"
 }
-
-ranked_opportunities = aggregator.rank_by_relevance(student_profile)
-entry_level = aggregator.filter_entry_level()
-
-# Save all opportunities
-aggregator.save("all_opportunities", format="both")
-
-# Get statistics
-stats = aggregator.get_stats()
-print(stats)
-```
-
-### Filtering
-
-```python
-from modules.utils import filter_by_skills, filter_by_experience
-
-# Filter IoT jobs
-iot_jobs = filter_by_skills(all_jobs, ['iot', 'embedded', 'python'])
+ranked = aggregator.rank_by_relevance(profile)
 
 # Filter entry-level
-entry_jobs = filter_by_experience(all_jobs, 'Entry Level')
-```
+entry_level = aggregator.filter_entry_level()
 
-## Standardized Output
+# Save and get stats
+aggregator.save("all_opportunities", format="both")
+print(aggregator.get_stats())
+Filtering Utilities
+Pythonfrom modules.utils import filter_by_skills, filter_by_experience
 
-All scrapers return jobs with identical fields:
+iot_jobs = filter_by_skills(all_jobs, ["iot", "embedded", "python"])
+entry_jobs = filter_by_experience(all_jobs, "Entry Level")
 
-```python
-{
-    'source': 'Bayt_Tunisia',
-    'title': 'Software Developer',
-    'company': 'Tech Company',
-    'location': 'Tunis',
-    'country': 'Tunisia',
-    'experience_level': 'Entry Level',
-    'skills': 'python,iot,embedded',
-    'salary_min': 'N/A',
-    'salary_max': 'N/A',
-    'job_type': 'Full-time',
-    'url': 'https://...',
-    'posted_date': 'N/A',
-    'scraped_at': '2026-02-28T10:30:00'
+🗂️ Standardized Output Schema
+All opportunities follow this consistent format:
+JSON{
+  "source": "Bayt_Tunisia",
+  "title": "Software Developer",
+  "company": "Tech Company",
+  "location": "Tunis",
+  "country": "Tunisia",
+  "experience_level": "Entry Level",
+  "skills": "python,iot,embedded",
+  "salary_min": "N/A",
+  "salary_max": "N/A",
+  "job_type": "Full-time",
+  "url": "https://...",
+  "posted_date": "2026-03-01",
+  "description": "...",
+  "tags": ["python", "backend"],
+  "scraped_at": "2026-03-06T04:42:00"
 }
-```
+Use modules.utils.save_jobs() to export to JSON/CSV and modules.utils.get_stats() for summaries.
 
-## Supported Sources
+📌 Supported Sources
+Jobs & Internships
 
-### Job Sites
 
-| Site | Regions | Scraper Class |
-|------|---------|---------------|
-| Bayt.com | Tunisia, Morocco, Algeria, UAE, Saudi, Qatar, Kuwait, Oman, Bahrain | `BaytScraper` |
-| GulfTalent.com | All GCC | `GulfTalentScraper` |
-| NaukriGulf.com | UAE, Saudi | `NaukriGulfScraper` |
-| Dubizzle.com | UAE | `DubizzleScraper` |
-| Haraj.com.sa | Saudi Arabia | `HarajScraper` |
-| Tanitjobs.com | Tunisia | `TanitjobsScraper` |
-| Emploi.tn (3emeoie.tn) | Tunisia | `EmploiTnScraper` |
-| Keejob.com | Tunisia (Internships) | `KeejobScraper` |
-| ANETI | Tunisia | `AnetiScraper` |
-| EURES | EU (France, Germany, etc.) | `EuresScraper` |
 
-### Hackathons & Competitions
 
-| Site | Coverage | Scraper Class |
-|------|----------|---------------|
-| Devpost.com | Global | `DevpostScraper` |
-| MLH (Major League Hacking) | Global | `MLHScraper` |
-| Kaggle | Global | `KaggleScraper` |
 
-### Open Source & Projects
 
-| Site | Coverage | Scraper Class |
-|------|----------|---------------|
-| GitHub | Global | `GitHubScraper` |
 
-### Events & Conferences
 
-| Site | Coverage | Scraper Class |
-|------|----------|---------------|
-| Eventbrite | Global | `EventbriteScraper` |
 
-## FastAPI Integration
 
-Ready for FastAPI server integration. See example endpoint:
 
-```python
-from fastapi import FastAPI
-from modules import BaytScraper
 
-app = FastAPI()
 
-@app.get("/scrape/bayt")
-async def scrape_bayt(country: str = "tunisia", keyword: str = "developer"):
-    scraper = BaytScraper()
-    jobs = scraper.scrape(country=country, keyword=keyword)
-    return {"jobs": jobs, "count": len(jobs)}
-```
 
-## Notes
 
-- All scrapers include 2-3 second delays for polite scraping
-- Error handling included for network failures
-- Selectors use regex patterns for robustness
-- Skills extracted from job titles (limited accuracy)
-- Salary data mostly unavailable (requires login on most sites)
 
-## Anti-Blocking Measures
 
-The scraping system includes production-ready anti-blocking features to handle 403 Forbidden errors and bot detection:
 
-### Built-in Features
 
-1. **Rotating User-Agents**: 6 different browser user agents rotate automatically
-2. **Realistic Browser Headers**: Complete header sets including Sec-Fetch-*, Accept-Language, DNT
-3. **Exponential Backoff**: Automatic retry with increasing delays (3-7 seconds)
-4. **Smart Delays**: Random human-like delays between requests (2-4 seconds)
-5. **Session Management**: Persistent sessions with connection pooling
-6. **French Site Support**: Special headers for French/Arabic sites (Tanitjobs, Emploi.tn)
 
-### How It Works
 
-```python
-# Base scraper automatically handles anti-blocking
-from modules import TanitjobsScraper
 
-scraper = TanitjobsScraper()
-jobs = scraper.scrape(keyword="developer", max_pages=3)
-# Automatically retries on 403, rotates headers, adds delays
-```
 
-### Advanced Options
 
-For sites with aggressive blocking, you can:
 
-1. **Add Proxy Support** (optional):
-```python
-# In modules/base_scraper.py, add proxies to PROXY_POOL
-PROXY_POOL = [
-    {'http': 'http://proxy:port', 'https': 'http://proxy:port'},
-]
 
-# Enable proxies
-scraper = TanitjobsScraper(use_proxies=True)
-```
 
-2. **Use ScrapingBee** (1000 free requests/month):
-```bash
-pip install scrapingbee
-```
 
-```python
-from scrapingbee import ScrapingBeeAPI
 
-api = ScrapingBeeAPI(api_key="YOUR_FREE_KEY")
-response = api.get("https://www.tanitjobs.com/offres-emploi?keywords=iot")
-```
 
-3. **Use Cloudscraper** (Cloudflare bypass):
-```bash
-pip install cloudscraper
-```
 
-### Troubleshooting 403 Errors
 
-If you still get 403 errors:
 
-1. **Check your IP**: Some sites block datacenter IPs
-2. **Reduce frequency**: Increase delays in `_safe_request()`
-3. **Use proxies**: Add residential proxies to PROXY_POOL
-4. **Try ScrapingBee**: Free tier handles most blocking
-5. **Check site changes**: Site structure may have changed
 
-### Monitoring
 
-The scrapers provide detailed logging:
 
-```
-🔍 Scraping Tanitjobs for 'developer' (3 pages)...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SiteRegionsScraper ClassBayt.comTunisia, Morocco, Algeria, UAE, Saudi, Qatar, Kuwait, Oman, BahrainBaytScraperGulfTalent.comGCCGulfTalentScraperNaukriGulf.comUAE, SaudiNaukriGulfScraperDubizzle.comUAEDubizzleScraperHaraj.com.saSaudi ArabiaHarajScraperTanitjobs.comTunisiaTanitjobsScraperEmploi.tnTunisiaEmploiTnScraperKeejob.comTunisia (Internships)KeejobScraperANETITunisiaAnetiScraperEURESEU (France, Germany, etc.)EuresScraper
+Hackathons & Competitions
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SiteCoverageScraper ClassDevpost.comGlobalDevpostScraperMLHGlobalMLHScraperKaggleGlobalKaggleScraper
+Open-Source Projects
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SiteCoverageScraper ClassGitHubGlobalGitHubScraper
+Events & Conferences
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SiteCoverageScraper ClassEventbriteGlobalEventbriteScraper
+
+🛠️ Extending Opportunity Scout
+Adding a New Scraper
+
+Create a new file in modules/ (e.g., new_scraper.py).
+Inherit from BaseScraper and implement the scrape() method to return normalized records.
+Register in api/scraper_factory.py or extend OpportunitiesAggregator.
+
+Custom Filters
+Add or modify functions in modules/utils.py and import them in modules/__init__.py.
+
+🧪 Running Tests
+Bashpytest
+
+🛡️ Anti-Blocking Features
+
+Rotating User Agents: Cycles through 6 browser-like agents.
+Headers & Delays: Realistic headers, random 2-4 second delays, exponential backoff on failures.
+Proxy Support: Add to PROXY_POOL in base_scraper.py and enable with use_proxies=True.
+Advanced Tools: Integrate ScrapingBee or Cloudscraper for tough sites (install via pip).
+
+Troubleshooting 403 Errors:
+
+Use residential proxies.
+Run during off-peak hours.
+Check for site changes.
+
+Logging Example:
+text🔍 Scraping Tanitjobs for 'developer' (3 pages)...
 ⚠️ 403 Forbidden (attempt 1/3), rotating headers...
 ✅ Tanitjobs page 1: found 15 jobs
 ✅ Tanitjobs scraping complete: 45 total jobs
-```
 
-### Best Practices
+✅ Best Practices
 
-- Run scrapers during off-peak hours (2-6 AM local time)
-- Stagger scraping across different sites (15-30 min apart)
-- Cache results to reduce scraping frequency
-- Respect robots.txt and site terms of service
-- Use official APIs when available
-
+Scrape during off-peak hours (e.g., 2-6 AM local time).
+Cache results to minimize requests.
+Stagger scrapes across sites (15-30 min intervals).
+Respect robots.txt and terms of service.
+Use official APIs where possible.
